@@ -1,0 +1,45 @@
+{
+  "aws": {
+    "region": "us-east-1",
+    "ec2": {
+      "instance_type": "t3.medium",
+      "ami": "ami-0c55b159cbfafe1f0",
+      "key_pair": "elevate-key",
+      "security_groups": ["elevate-sg"]
+    },
+    "alb": {
+      "name": "elevate-alb",
+      "scheme": "internet-facing",
+      "subnets": ["subnet-xxxxx", "subnet-yyyyy"],
+      "security_groups": ["elevate-alb-sg"],
+      "target_group": {
+        "name": "elevate-tg",
+        "protocol": "HTTP",
+        "port": 80,
+        "health_check": {
+          "enabled": true,
+          "healthy_threshold": 2,
+          "unhealthy_threshold": 2,
+          "timeout": 5,
+          "interval": 30,
+          "path": "/"
+        }
+      }
+    },
+    "s3": {
+      "bucket_name": "elevate-website-assets",
+      "region": "us-east-1",
+      "versioning": true,
+      "static_website_hosting": true
+    },
+    "cloudfront": {
+      "enabled": true,
+      "distribution_name": "elevate-cdn",
+      "origins": ["elevate-alb"],
+      "cache_behaviors": {
+        "default_ttl": 86400,
+        "max_ttl": 31536000
+      }
+    }
+  }
+}
